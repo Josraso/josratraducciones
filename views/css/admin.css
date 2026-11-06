@@ -1,0 +1,25 @@
+.jt-app .jt-toolbar .form-group { margin: 0 10px 8px 0; }
+.jt-app .jt-toolbar label { margin-right: 4px; font-weight: normal; }
+.jt-app .jt-toolbar .jt-sel { min-width: 280px; max-width: 420px; }
+.jt-app .jt-help { color: #555; margin: 4px 0 8px; }
+.jt-app .jt-stats { margin: 0 0 10px; color: #555; }
+.jt-app .jt-stats b { color: #222; }
+.jt-app .jt-actions { margin-bottom: 10px; }
+.jt-app .jt-actions .btn { margin: 0 6px 6px 0; }
+.jt-app .jt-usage { color: #777; font-size: 12px; }
+.jt-app .jt-progress { margin: 8px 0 12px; }
+.jt-app .jt-progress .progress { margin-bottom: 4px; }
+.jt-app .jt-table td { vertical-align: top; }
+.jt-app .jt-table .jt-orig { white-space: pre-wrap; word-break: break-word; }
+.jt-app .jt-table textarea { width: 100%; min-height: 34px; resize: vertical; font-size: 13px; }
+.jt-app .jt-table tr.jt-changed textarea { border-color: #f0ad4e; background: #fffaf0; }
+.jt-app .jt-table tr.jt-missing .jt-orig { border-left: 3px solid #d9534f; padding-left: 6px; }
+.jt-app .jt-parent { font-size: 12px; color: #8a6d3b; margin-top: 3px; }
+.jt-app .jt-rowbtns { margin-top: 3px; font-size: 11px; }
+.jt-app .jt-rowbtns a { margin-right: 10px; cursor: pointer; }
+.jt-app .jt-from { color: #999; float: right; }
+.jt-app .jt-pager .btn { margin: 0 2px; }
+.jt-app .jt-msg ul, .jt-app .jt-import-msg ul { margin: 0; padding-left: 18px; }
+.jt-app .jt-import-msg { margin-top: 10px; }
+.jt-app .jt-batches tr.jt-undone td { color: #aaa; text-decoration: line-through; }
+.jt-app .jt-batches tr.jt-undone td:last-child { text-decoration: none; }
