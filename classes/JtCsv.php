@@ -63,7 +63,7 @@ class JtCsv
         });
         $fh = fopen('php://temp', 'w+');
         fwrite($fh, "\xEF\xBB\xBF");
-        fputcsv($fh, self::$columns, ';');
+        fputcsv($fh, self::$columns, ';', '"', '\\');
         $n = 0;
         foreach ($langs as $lang) {
             foreach ($sorted as $e) {
@@ -76,7 +76,7 @@ class JtCsv
                     $e['t'],
                     $e['t'] === 'legacy' ? '' : JtCatalog::dotted($e['d']),
                     $e['t'] === 'legacy' ? $e['s'] : '',
-                ], ';');
+                ], ';', '"', '\\');
                 ++$n;
             }
         }
@@ -112,7 +112,7 @@ class JtCsv
         $fh = fopen('php://temp', 'w+');
         fwrite($fh, $raw);
         rewind($fh);
-        $head = (array) fgetcsv($fh, 0, $delim);
+        $head = (array) fgetcsv($fh, 0, $delim, '"', '\\');
         $alias = ['traducción' => 'traduccion', 'módulo' => 'modulo', 'apartado' => 'tipo'];
         foreach ($head as $i => $h) {
             $h = Tools::strtolower(trim((string) $h));
@@ -126,7 +126,7 @@ class JtCsv
         }
         $rows = [];
         $line = 1;
-        while (($r = fgetcsv($fh, 0, $delim)) !== false) {
+        while (($r = fgetcsv($fh, 0, $delim, '"', '\\')) !== false) {
             ++$line;
             if (!array_filter((array) $r, function ($x) { return trim((string) $x) !== ''; })) {
                 continue;

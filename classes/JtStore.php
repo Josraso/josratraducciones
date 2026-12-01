@@ -166,7 +166,7 @@ class JtStore
             }
         }
         $src = self::sourceLang($e);
-        $missing = $lang['iso'] !== $src && ($cur === '' || $cur === $o);
+        $missing = !JtDeepl::sameLang($lang['iso'], $src) && ($cur === '' || $cur === $o);
         if (!$missing && $cur === '') {
             $cur = $o; // el original ya está en este idioma: se ve tal cual
             $from = 'texto original';
