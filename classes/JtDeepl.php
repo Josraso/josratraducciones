@@ -70,6 +70,39 @@ class JtDeepl
         return isset(self::$targets[$iso]) ? self::$targets[$iso] : '';
     }
 
+    /**
+     * Código de idioma de origen para DeepL. DeepL solo acepta el idioma base como origen (EN, ES, PT…, nunca
+     * EN-GB o PT-BR): con el iso de un idioma regional de la tienda (gb, mx, br…) respondía «400».
+     * '' = que lo detecte DeepL.
+     */
+    public static function sourceCode($iso)
+    {
+        $iso = Tools::strtolower(trim((string) $iso));
+        if ($iso === '') {
+            return '';
+        }
+        $t = self::targetFor($iso);
+        if ($t === '') {
+            return '';
+        }
+        $p = explode('-', $t);
+
+        return $p[0];
+    }
+
+    /** ¿dos iso de la tienda son el mismo idioma para DeepL? (en/gb, es/mx, pt/br…) */
+    public static function sameLang($a, $b)
+    {
+        $a = Tools::strtolower((string) $a);
+        $b = Tools::strtolower((string) $b);
+        if ($a === $b) {
+            return true;
+        }
+        $ca = self::sourceCode($a);
+
+        return $ca !== '' && $ca === self::sourceCode($b);
+    }
+
     /* ------------------------------------------------------------------ */
     /*  Llamadas                                                           */
     /* ------------------------------------------------------------------ */
@@ -300,8 +333,8 @@ class JtDeepl
                 'ignore_tags' => ['x'],
                 'preserve_formatting' => true,
             ];
-            if ($source !== '') {
-                $payload['source_lang'] = Tools::strtoupper($source);
+            if (self::sourceCode($source) !== '') {
+                $payload['source_lang'] = self::sourceCode($source);
             }
             if (in_array($target, self::$formal, true) && in_array($formality, ['less', 'more'], true)) {
                 $payload['formality'] = 'prefer_' . $formality;
@@ -454,8 +487,8 @@ class JtDeepl
                 'tag_handling' => 'html',
                 'preserve_formatting' => true,
             ];
-            if ($source !== '') {
-                $payload['source_lang'] = Tools::strtoupper($source);
+            if (self::sourceCode($source) !== '') {
+                $payload['source_lang'] = self::sourceCode($source);
             }
             if (in_array($target, self::$formal, true) && in_array($formality, ['less', 'more'], true)) {
                 $payload['formality'] = 'prefer_' . $formality;

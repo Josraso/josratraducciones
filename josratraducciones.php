@@ -20,6 +20,7 @@ require_once __DIR__ . '/classes/JtStore.php';
 require_once __DIR__ . '/classes/JtDeepl.php';
 require_once __DIR__ . '/classes/JtCsv.php';
 require_once __DIR__ . '/classes/JtAuto.php';
+require_once __DIR__ . '/classes/JosratraduccionesUpdater.php';
 
 class Josratraducciones extends Module
 {
@@ -46,7 +47,7 @@ class Josratraducciones extends Module
     {
         $this->name = 'josratraducciones';
         $this->tab = 'administration';
-        $this->version = '1.2.2';
+        $this->version = '1.3.0';
         $this->author = 'Josra';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -63,7 +64,7 @@ class Josratraducciones extends Module
 
     public function install()
     {
-        if (!parent::install() || !$this->installDb()) {
+        if (!parent::install() || !$this->installDb() || !$this->getUpdater()->registerHooks()) {
             return false;
         }
         $this->setDefaults();
@@ -153,6 +154,10 @@ class Josratraducciones extends Module
 
     public function uninstall()
     {
+        $this->getUpdater()->notifyUninstall();
+        foreach (['JOSRATRADUCCIONES_UPD_TS', 'JOSRATRADUCCIONES_UPD_INFO', 'JOSRATRADUCCIONES_UPD_SU', 'JOSRATRADUCCIONES_UPD_LT'] as $k) {
+            Configuration::deleteByName($k);
+        }
         foreach (['jt_batch', 'jt_batch_row', 'jt_cache', 'jt_content'] as $t) {
             Db::getInstance()->execute('DROP TABLE IF EXISTS `' . _DB_PREFIX_ . $t . '`');
         }
@@ -169,6 +174,27 @@ class Josratraducciones extends Module
         }
 
         return parent::uninstall();
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Actualizaciones (servidor de actualizaciones de Josra)             */
+    /* ------------------------------------------------------------------ */
+
+    public function getUpdater()
+    {
+        return new JosratraduccionesUpdater($this);
+    }
+
+    /** Aviso periódico al servidor de actualizaciones (solo en el back-office) */
+    public function hookActionAdminControllerSetMedia($params)
+    {
+        $this->getUpdater()->maybePing();
+    }
+
+    /** PS 8.1+: la versión nueva aparece en Gestor de módulos > Actualizaciones */
+    public function hookActionListModules($params)
+    {
+        return $this->getUpdater()->getNativeModuleList();
     }
 
     /* ------------------------------------------------------------------ */
@@ -201,7 +227,8 @@ class Josratraducciones extends Module
             $this->ajax();
             exit;
         }
-        $out = '';
+        $updater = $this->getUpdater();
+        $out = $updater->processRequest();
         if (Tools::isSubmit('submitJtConfig')) {
             $out .= $this->saveConfig();
         } elseif (Tools::isSubmit('submitJtAuto')) {
@@ -239,7 +266,11 @@ class Josratraducciones extends Module
             'jt_has_key' => $hasKey,
         ]);
 
-        return $out . $this->display(__FILE__, 'views/templates/admin/main.tpl') . $this->renderConfig() . $this->renderAuto();
+        $forms = $this->display(__FILE__, 'views/templates/admin/main.tpl') . $this->renderConfig() . $this->renderAuto();
+        $info = $updater->getInfo();
+        $panel = $updater->renderPanel();
+
+        return !empty($info['update_available']) ? $out . $panel . $forms : $out . $forms . $panel;
     }
 
     protected function saveConfig()
